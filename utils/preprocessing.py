@@ -19,6 +19,64 @@ import numpy as np
 from PIL import Image
 
 
+def compute_blur_score(pil_image: Image.Image) -> float:
+    """
+    Measures image sharpness using the variance of the Laplacian — a
+    standard, widely-used OpenCV technique for blur detection.
+
+    How it works: the Laplacian operator highlights edges (rapid
+    intensity changes). A sharp, in-focus image has many strong edges,
+    so the *variance* of the Laplacian response is high. A blurry image
+    has soft, smeared edges, so the variance is low.
+
+    Returns:
+        A float score. Higher = sharper. Typically:
+            < 50   : very blurry / unusable for OCR
+            50-100 : borderline / may OCR poorly
+            > 100  : reasonably sharp
+        (These are rule-of-thumb thresholds commonly used for this
+        technique; see is_image_too_blurry() for how it's applied here.)
+    """
+    try:
+        cv_image = pil_to_cv2(pil_image)
+        gray = convert_to_grayscale(cv_image)
+
+        # Normalize scale so the score isn't skewed by image resolution:
+        # resize to a consistent width before measuring.
+        target_width = 800
+        if gray.shape[1] != target_width:
+            scale = target_width / gray.shape[1]
+            gray = cv2.resize(gray, (target_width, int(gray.shape[0] * scale)))
+
+        laplacian_variance = cv2.Laplacian(gray, cv2.CV_64F).var()
+        return float(laplacian_variance)
+    except Exception as e:
+        raise RuntimeError(f"Error computing image blur score: {e}")
+
+
+def is_image_too_blurry(pil_image: Image.Image, threshold: float = 60.0) -> bool:
+    """
+    Returns True if the image is likely too blurry for reliable OCR,
+    based on the Laplacian-variance blur score.
+
+    Args:
+        pil_image: The uploaded image.
+        threshold: Minimum acceptable sharpness score. Images scoring
+                   below this are flagged as too blurry. 60.0 is a
+                   reasonable general-purpose default for document/text
+                   photos; lower it if legitimate reports are being
+                   rejected, raise it to be stricter.
+    """
+    try:
+        score = compute_blur_score(pil_image)
+        return score < threshold
+    except Exception:
+        # If blur detection itself fails for some reason, don't block the
+        # user's upload on that basis — let OCR proceed and fail its own
+        # way if the image is truly unusable.
+        return False
+
+
 def pil_to_cv2(pil_image: Image.Image) -> np.ndarray:
     """Convert a PIL Image to an OpenCV (numpy array, BGR) image."""
     try:

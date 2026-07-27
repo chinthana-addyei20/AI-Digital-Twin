@@ -11,7 +11,7 @@ any mistakes before generating the Digital Twin.
 import streamlit as st
 from PIL import Image
 
-from utils.preprocessing import preprocess_pipeline
+from utils.preprocessing import preprocess_pipeline, is_image_too_blurry, compute_blur_score
 from utils.ocr import extract_text_from_image
 from utils.regex_extractor import extract_fields_from_text
 from utils.digital_twin import create_digital_twin
@@ -60,6 +60,20 @@ def render_medical_report_upload():
                 with col1:
                     st.markdown("##### Uploaded Image")
                     st.image(pil_image, use_column_width=True)
+
+                # --- Blur check (OpenCV Laplacian-variance method) ---
+                # Runs BEFORE the full preprocessing/OCR pipeline so we don't
+                # waste time trying to OCR an image that's too blurry to read
+                # reliably, and so the user gets clear, immediate feedback.
+                blur_score = compute_blur_score(pil_image)
+                if is_image_too_blurry(pil_image):
+                    st.error(
+                        f"❌ Image not recognized — it appears too blurry to read reliably "
+                        f"(sharpness score: {blur_score:.1f}). Please upload a clearer photo or "
+                        f"scan of the medical report: hold the camera steady, ensure good lighting, "
+                        f"and make sure the text is in focus before capturing."
+                    )
+                    return
 
                 with st.spinner("Preprocessing image with OpenCV..."):
                     processed_image = preprocess_pipeline(pil_image)
