@@ -1,13 +1,7 @@
-# 🧬 AI Digital Twin for Personalized mRNA Vaccine Simulation
+# 🧬  Digital Twin for Personalized mRNA Vaccine Simulation
 ### Using Machine Learning and Medical Report Analysis
 
-> ⚠️ **DISCLAIMER — EDUCATIONAL / ACADEMIC PROJECT ONLY**
-> This project uses a **100% synthetic, artificially generated dataset** and demo
-> Machine Learning models. It does **NOT** use any real patient data, and its
-> outputs (risk scores, recommendations, "Digital Twin" profiles) are **NOT**
-> real medical advice, diagnoses, or clinical predictions. This software must
-> **never** be used to make real healthcare decisions. Always consult a
-> licensed medical professional.
+
 
 ---
 
@@ -117,7 +111,7 @@ pip install -r requirements.txt
 
 ## 🗂️ Step-by-Step: Running in VS Code
 
-1. Open the `AI_DigitalTwin_Project` folder in VS Code (`File > Open Folder`).
+1. Open the `DigitalTwin_Project` folder in VS Code (`File > Open Folder`).
 2. Open a new terminal: `Terminal > New Terminal`.
 3. Activate your virtual environment (see above) if you created one.
 4. Install dependencies: `pip install -r requirements.txt`.
